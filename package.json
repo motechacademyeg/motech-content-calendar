@@ -1,0 +1,9 @@
+{
+  "name": "motech-content-calendar",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "مولّد تقويم محتوى شهري: توزيع المنشورات على الأيام والمنصات والمحاور — في المتصفح.",
+  "scripts": { "test": "node --test" },
+  "license": "MIT"
+}
