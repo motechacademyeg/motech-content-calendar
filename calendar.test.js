@@ -9,6 +9,7 @@ import {
   pickSlots,
   postsPerWeekday,
   splitList,
+  suggestIdea,
   toCsv,
   toMarkdown,
   validateInput,
@@ -99,4 +100,34 @@ test('validateInput بيرفض الغلط ويقبل الصح', () => {
   assert.ok(validateInput({ year: 2026, month: 13, perWeek: 3 }).length > 0);
   assert.ok(validateInput({ year: 2026, month: 1, perWeek: 0 }).length > 0);
   assert.deepEqual(validateInput({ year: 2026, month: 1, perWeek: 3 }), []);
+});
+
+test('كل منشور ليه فكرة مقترحة، والأفكار بتتلف', () => {
+  const calendar = buildCalendar({
+    year: 2026,
+    month: 1,
+    perWeek: 3,
+    pillars: ['تعليمي', 'عرض خدمة'],
+    platforms: ['لينكدإن'],
+  });
+  assert.ok(calendar.posts.every((post) => post.title && post.title.length > 5));
+  const titles = calendar.posts.slice(0, 4).map((post) => post.title);
+  assert.equal(new Set(titles).size, 4, 'الأفكار مش بتتكرر في أول ٤ منشورات');
+  assert.match(calendar.posts[0].title, /تعليمي/);
+});
+
+test('اقتراح فكرة لمحور مش معروف بيرجع لفكرة عامة', () => {
+  assert.match(suggestIdea('تسويق', 0), /تسويق/);
+  assert.ok(suggestIdea('', 1).length > 3);
+});
+
+test('CSV بيبدأ بـ BOM عشان Excel', () => {
+  const csv = toCsv(buildCalendar({ year: 2026, month: 1, perWeek: 1 }));
+  assert.equal(csv.charCodeAt(0), 0xfeff);
+});
+
+test('Markdown فيه عنوان الفكرة', () => {
+  const md = toMarkdown(buildCalendar({ year: 2026, month: 1, perWeek: 1, pillars: ['تعليمي'] }));
+  assert.match(md, /تعليمي/);
+  assert.ok(md.split('\n').filter((l) => l.startsWith('- **')).length > 0);
 });

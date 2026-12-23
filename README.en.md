@@ -20,7 +20,9 @@ so the whole month comes out balanced in a second.
 - **Fixed weekdays**: three posts = Sunday/Tuesday/Thursday, and so on.
 - **Rotation**: platforms and pillars cycle through the posts.
 - **Calendar grid** like a real month, with each post on its day.
-- **CSV export** (opens in Excel and Google Sheets) and **Markdown**.
+- **A suggested idea per post**: an idea bank (educational / behind the scenes / service offer / FAQ) rotates
+  across the days and inserts your own pillar name into the idea.
+- **CSV export** (with a BOM so Arabic opens correctly in Excel) and **Markdown**.
 
 ## Usage
 
@@ -34,9 +36,9 @@ so the whole month comes out balanced in a second.
 node --test
 ```
 
-14 tests on Node's built-in runner: month lengths (including February in a leap year), the first weekday, posting days for each
+18 tests on Node's built-in runner: month lengths (including February in a leap year), the first weekday, posting days for each
 per-week count, post counts for a 31-day month at three a week (13) and a 30-day month at two (9), platform and pillar rotation,
-fallbacks when none are given, posts per weekday, the month grid completing rows, CSV and Markdown content, and input validation.
+fallbacks when none are given, posts per weekday, the month grid completing rows, suggested ideas and that they do not repeat, the CSV BOM, CSV and Markdown content, and input validation.
 
 ## Project layout
 
@@ -50,7 +52,7 @@ calendar.test.js  Tests
 ## Honest notes
 
 - **Distribution is simple and automatic**: it picks fixed weekdays for the whole month. No holidays, no peak days, no posting times.
-- **It does not write the posts**: the tool makes the plan (day/platform/pillar); the copy is written elsewhere.
+- **The ideas are starting titles, not publish-ready copy**: each day gets a starting point; the final text is yours.
 - **The file downloads to your device** — no saving, no sync.
 
 ## License

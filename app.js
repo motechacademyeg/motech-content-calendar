@@ -76,6 +76,7 @@ function render() {
         const chip = document.createElement('div');
         chip.className = 'post';
         chip.textContent = `${post.platform} · ${post.pillar}`;
+        chip.title = post.title;
         box.append(chip);
       }
     }

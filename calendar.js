@@ -18,6 +18,50 @@ export const SLOTS = {
   7: [0, 1, 2, 3, 4, 5, 6],
 };
 
+/** بنك أفكار: لكل محور شائع، عناوين منشورات جاهزة تتلف على المنشورات. */
+export const IDEA_BANK = {
+  'تعليمي': [
+    '٣ أخطاء شائعة في {المحور} وإزاي تتجنبها',
+    'شرح {المحور} في دقيقة واحدة',
+    'خطوات عملية تبدأ بيها في {المحور} النهارده',
+    'مصطلحات {المحور} اللي لازم تعرفها',
+    'قبل وبعد: مثال حقيقي من {المحور}',
+  ],
+  'خلف الكواليس': [
+    'يوم في شغلنا: إزاي بنجهز {المحور}',
+    'أدوات بنستخدمها كل يوم في {المحور}',
+    'غلطة عملناها في {المحور} واتعلمنا منها',
+    'مين وراء {المحور}؟ تعرّف على الفريق',
+  ],
+  'عرض خدمة': [
+    'خدمة {المحور}: لمين ومناسبة لإيه',
+    'إيه اللي بتاخده لما تشتغل معانا في {المحور}',
+    'سؤال وجواب عن {المحور}',
+    'عرض هذا الشهر: {المحور}',
+  ],
+  'أسئلة متكررة': [
+    'أكتر سؤال بيتكرر عن {المحور}',
+    'الفرق بين {المحور} وبدائله',
+    'أسئلة العملاء عن {المحور} — الجزء الأول',
+    'إمتى تحتاج {المحور} فعلًا؟',
+  ],
+  'عام': [
+    'فكرة سريعة عن {المحور}',
+    'ليه {المحور} مهم دلوقتي؟',
+    'تجربة عميل في {المحور}',
+    '٣ نصائح في {المحور}',
+  ],
+};
+
+/** اختار فكرة مناسبة لمحور معيّن (بيدور على كلمة مفتاحية جوه اسم المحور). */
+export function suggestIdea(pillar, index = 0) {
+  const name = String(pillar || 'عام').trim() || 'عام';
+  const key = Object.keys(IDEA_BANK).find((k) => name.includes(k));
+  const bank = IDEA_BANK[key || 'عام'];
+  const template = bank[index % bank.length];
+  return template.replaceAll('{المحور}', name);
+}
+
 export function daysInMonth(year, month) {
   return new Date(Date.UTC(Number(year), Number(month), 0)).getUTCDate();
 }
@@ -56,7 +100,7 @@ export function buildCalendar({ year, month, pillars = [], platforms = [], perWe
       weekdayName: WEEKDAYS[weekday],
       platform: platformList[index % platformList.length],
       pillar: pillarList[index % pillarList.length],
-      title: '',
+      title: suggestIdea(pillarList[index % pillarList.length], Math.floor(index / pillarList.length)),
     });
   }
 
@@ -79,7 +123,7 @@ export function toMarkdown(calendar, { title } = {}) {
   const heading = title || `تقويم محتوى ${calendar.monthName} ${calendar.year}`;
   const lines = [`# ${heading}`, ''];
   for (const post of calendar.posts) {
-    lines.push(`- **${post.day} ${calendar.monthName} (${post.weekdayName})** — ${post.platform} · ${post.pillar}`);
+    lines.push(`- **${post.day} ${calendar.monthName} (${post.weekdayName})** — ${post.platform} · ${post.pillar} — ${post.title}`);
   }
   return `${lines.join('\n')}\n`;
 }
@@ -95,7 +139,8 @@ export function toCsv(calendar) {
       post.title || '',
     ]);
   }
-  return rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+  // BOM في الأول عشان Excel يقرا العربي صح
+  return `\ufeff${rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n')}`;
 }
 
 export function validateInput({ year, month, perWeek }) {
